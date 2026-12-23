@@ -23,6 +23,7 @@
 
   function startDemoAutoLockCycle() {
     ui.route = 'home';
+    ui.demoHideCountdownAfterUnlock = false;
     ui.demoLockMode = 'countdown';
     ui.demoTargetMs = Date.now() + 30000;
     render();
@@ -307,6 +308,7 @@
     arena: null,
     demoLockMode: null, // null | 'countdown' | 'locked'
     demoTargetMs: 0,
+    demoHideCountdownAfterUnlock: false,
     lastQuizRequest: { mode: 'PRACTICE', topicId: 0, masteryTargetPercent: 80, chapterUnitId: 0 }
   };
 
@@ -3881,15 +3883,8 @@
 
   function renderExamCountdownCard(nowMs = Date.now()) {
     const isDemoCountdown = ui.demoLockMode === 'countdown';
-    if (!isDemoCountdown && nowMs >= EXAM_LOCK_END_MS) {
-      return `
-        <div class="card featured-info-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);font-weight:800;">ĐÃ MỞ KHÓA</span>
-            <span style="font-size:13px;font-weight:700;color:var(--on-surface);">Kỳ thi ngày 30/12/2026 đã hoàn thành • Website đã mở khóa trở lại</span>
-          </div>
-        </div>
-      `;
+    if (!isDemoCountdown && (nowMs >= EXAM_LOCK_END_MS || ui.demoHideCountdownAfterUnlock)) {
+      return '';
     }
     const targetMs = isDemoCountdown ? ui.demoTargetMs : EXAM_LOCK_START_MS;
     const cd = splitCountdown(targetMs - nowMs);
@@ -3927,23 +3922,28 @@
     const targetMs = isDemo ? ui.demoTargetMs : EXAM_LOCK_END_MS;
     const cd = splitCountdown(targetMs - nowMs);
     return `
-      <div class="onboarding-wrap" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;">
-        <div class="card featured-info-card" style="max-width:520px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;padding:24px 20px;">
-          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-            <span class="pill" style="background:var(--crimson);color:#FFFFFF;font-weight:800;padding:6px 14px;">
-              TẠM KHÓA WEBSITE TRONG GIỜ THI
-            </span>
-            ${isDemo ? `<span class="pill" style="background:var(--gold);color:#1D1040;font-weight:800;padding:6px 12px;">CHẾ ĐỘ DEMO</span>` : ''}
-          </div>
-          <h1 class="h-display" style="font-size:24px;color:var(--primary);margin:0;">Website đang tạm khóa</h1>
-          <p style="margin:0;font-size:13.5px;color:var(--on-surface-muted);line-height:1.55;">
-            Theo lịch thi học phần Triết học Mác – Lênin, website tự động khóa từ <strong>12:45</strong> đến <strong>15:45</strong> ngày <strong>30/12/2026</strong>.
+      <div class="textbook-screen">
+        ${textbookWavesSvg()}
+        <div class="onboarding-wrap">
+          <div class="ribbon-tag">GIÁO TRÌNH CHUẨN • TẠM KHÓA WEBSITE</div>
+          <h1 class="h-display" style="font-size:28px;color:var(--title-red);text-align:center;margin:4px 0;">Triết học Mác - Lênin</h1>
+          <p style="margin:0;color:var(--on-surface-muted);font-size:14px;text-align:center;">
+            Website đang tạm khóa trong thời gian diễn ra kỳ thi (12:45 – 15:45 ngày 30/12/2026)
           </p>
-          <div class="featured-inner-card" style="border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;">
-            <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--crimson);">
-              ${isDemo ? 'Demo: tự động mở khóa sau' : 'Thời gian còn lại đến khi mở khóa (15:45)'}
+
+          <div class="onboarding-card" style="text-align:center;gap:14px;">
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <span class="pill" style="background:var(--crimson);color:#FFFFFF;font-weight:800;padding:6px 14px;">
+                WEBSITE ĐANG TẠM KHÓA
+              </span>
+              ${isDemo ? `<span class="pill" style="background:var(--gold);color:#1D1040;font-weight:800;padding:6px 12px;">CHẾ ĐỘ DEMO</span>` : ''}
             </div>
-            <div class="countdown-3d-grid countdown-3d-grid-3">
+
+            <div style="font-size:13px;font-weight:700;color:var(--primary);">
+              ${isDemo ? 'Demo: Tự động mở khóa sau' : 'Thời gian còn lại đến khi mở khóa (15:45)'}
+            </div>
+
+            <div class="countdown-3d-grid countdown-3d-grid-3" style="width:100%;">
               <div class="countdown-3d-tile">
                 <div id="lock-cd-hours" class="countdown-3d-num" style="color:var(--primary);">${cd.hours}</div>
                 <div class="countdown-3d-label">Giờ</div>
@@ -3957,15 +3957,17 @@
                 <div class="countdown-3d-label">Giây</div>
               </div>
             </div>
+
+            <div style="padding:10px 12px;border-radius:12px;background:rgba(46,20,112,0.06);font-size:12.5px;color:var(--on-surface-muted);line-height:1.5;width:100%;">
+              Website sẽ tự động mở khóa trở lại vào lúc <strong>15:45 ngày 30/12/2026</strong>.
+            </div>
+
+            ${isDemo ? `
+              <button type="button" class="btn btn-outline" id="btn-exit-demo-lock" style="width:100%;">
+                Thoát chế độ Demo ngay
+              </button>
+            ` : ''}
           </div>
-          <div style="font-size:12.5px;color:var(--on-surface-muted);">
-            Website sẽ tự động mở khóa trở lại vào lúc <strong>15:45 ngày 30/12/2026</strong>.
-          </div>
-          ${isDemo ? `
-            <button type="button" class="btn btn-outline" id="btn-exit-demo-lock" style="width:100%;">
-              Thoát chế độ Demo ngay
-            </button>
-          ` : ''}
         </div>
       </div>
     `;
@@ -5016,6 +5018,7 @@
     } else if (ui.demoLockMode === 'locked' && nowMs >= ui.demoTargetMs) {
       ui.demoLockMode = null;
       ui.demoTargetMs = 0;
+      ui.demoHideCountdownAfterUnlock = true;
       lastExamLockState = isWebsiteLocked(nowMs);
       render();
       showToast('Demo: Website đã tự động mở khóa trở lại!');
