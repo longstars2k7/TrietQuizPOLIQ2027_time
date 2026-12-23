@@ -27,7 +27,6 @@
     ui.demoLockMode = 'countdown';
     ui.demoTargetMs = Date.now() + 30000;
     render();
-    showToast('Demo: Tự động khóa sau 30 giây và mở lại sau 1 phút');
   }
 
   function handleSettingsSecretClick() {
@@ -3892,7 +3891,7 @@
       <div class="card featured-info-card" style="display:flex;flex-direction:column;gap:12px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <span class="pill" style="background:var(--crimson);color:#FFFFFF;font-weight:800;">
-            ${isDemoCountdown ? 'DEMO ĐẾM NGƯỢC TỰ KHÓA' : 'ĐẾM NGƯỢC NGÀY THI'}
+            ĐẾM NGƯỢC NGÀY THI
           </span>
         </div>
         <div class="countdown-3d-grid">
@@ -3932,15 +3931,8 @@
           </p>
 
           <div class="onboarding-card" style="text-align:center;gap:14px;">
-            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-              <span class="pill" style="background:var(--crimson);color:#FFFFFF;font-weight:800;padding:6px 14px;">
-                WEBSITE ĐANG TẠM KHÓA
-              </span>
-              ${isDemo ? `<span class="pill" style="background:var(--gold);color:#1D1040;font-weight:800;padding:6px 12px;">CHẾ ĐỘ DEMO</span>` : ''}
-            </div>
-
             <div style="font-size:13px;font-weight:700;color:var(--primary);">
-              ${isDemo ? 'Demo: Tự động mở khóa sau' : 'Thời gian còn lại đến khi mở khóa (15:45)'}
+              Thời gian còn lại đến khi mở khóa (15:45)
             </div>
 
             <div class="countdown-3d-grid countdown-3d-grid-3" style="width:100%;">
@@ -3961,12 +3953,6 @@
             <div style="padding:10px 12px;border-radius:12px;background:rgba(46,20,112,0.06);font-size:12.5px;color:var(--on-surface-muted);line-height:1.5;width:100%;">
               Website sẽ tự động mở khóa trở lại vào lúc <strong>15:45 ngày 30/12/2026</strong>.
             </div>
-
-            ${isDemo ? `
-              <button type="button" class="btn btn-outline" id="btn-exit-demo-lock" style="width:100%;">
-                Thoát chế độ Demo ngay
-              </button>
-            ` : ''}
           </div>
         </div>
       </div>
@@ -5021,7 +5007,6 @@
       ui.demoHideCountdownAfterUnlock = true;
       lastExamLockState = isWebsiteLocked(nowMs);
       render();
-      showToast('Demo: Website đã tự động mở khóa trở lại!');
       return;
     }
 
