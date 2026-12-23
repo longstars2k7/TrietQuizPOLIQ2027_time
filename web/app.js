@@ -18,12 +18,30 @@
     return nowMs >= EXAM_LOCK_START_MS && nowMs < EXAM_LOCK_END_MS;
   }
 
+  let settingsClickCount = 0;
+  let settingsLastClickAt = 0;
+
   function startDemoAutoLockCycle() {
     ui.route = 'home';
     ui.demoLockMode = 'countdown';
-    ui.demoTargetMs = Date.now() + 4000;
+    ui.demoTargetMs = Date.now() + 30000;
     render();
-    showToast('Demo: Đếm ngược 4 giây trước khi tự động khóa...');
+    showToast('Demo: Tự động khóa sau 30 giây và mở lại sau 1 phút');
+  }
+
+  function handleSettingsSecretClick() {
+    const now = Date.now();
+    if (now - settingsLastClickAt > 2000) {
+      settingsClickCount = 0;
+    }
+    settingsLastClickAt = now;
+    settingsClickCount += 1;
+    if (settingsClickCount >= 10) {
+      settingsClickCount = 0;
+      startDemoAutoLockCycle();
+      return true;
+    }
+    return false;
   }
 
   function splitCountdown(ms) {
@@ -3342,7 +3360,7 @@
     const s = store.settings;
     return `
       <div class="page-container">
-        <h2 class="h-title" style="font-size:24px;">Cài đặt ôn tập</h2>
+        <h2 class="h-title" id="settings-title-trigger" style="font-size:24px;user-select:none;">Cài đặt ôn tập</h2>
 
         <!-- Profile Card -->
         <div class="card" style="display:flex;flex-direction:column;gap:12px;">
@@ -4015,6 +4033,11 @@
 
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (btn.dataset.route === 'settings') {
+          if (handleSettingsSecretClick()) return;
+        } else {
+          settingsClickCount = 0;
+        }
         ui.route = btn.dataset.route;
         sound.updateBgm();
         render();
@@ -4708,6 +4731,9 @@
   }
 
   function bindSettingsEvents() {
+    document.getElementById('settings-title-trigger')?.addEventListener('click', () => {
+      handleSettingsSecretClick();
+    });
     document.getElementById('settings-avatar-btn')?.addEventListener('click', handleAvatarClick);
     document.getElementById('btn-save-profile')?.addEventListener('click', () => {
       const name = (document.getElementById('set-name')?.value || '').trim();
@@ -4986,7 +5012,7 @@
     const nowMs = Date.now();
     if (ui.demoLockMode === 'countdown' && nowMs >= ui.demoTargetMs) {
       ui.demoLockMode = 'locked';
-      ui.demoTargetMs = nowMs + 6000;
+      ui.demoTargetMs = nowMs + 60000;
     } else if (ui.demoLockMode === 'locked' && nowMs >= ui.demoTargetMs) {
       ui.demoLockMode = null;
       ui.demoTargetMs = 0;

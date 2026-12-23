@@ -672,11 +672,10 @@ body[data-theme="dark"] .featured-inner-card {
 .countdown-3d-tile {
   position: relative;
   border-radius: 16px;
-  padding: 15px 6px 11px;
+  padding: 13px 6px 11px;
   text-align: center;
   background: linear-gradient(180deg, #FFFFFF 0%, #F7F3FD 52%, #EAE0F8 100%);
   border: 1.5px solid rgba(185, 166, 219, 0.72);
-  border-top: 4px solid rgba(46, 20, 112, 0.14);
   border-bottom: 5px solid #BFA9E4;
   box-shadow:
     0 8px 16px rgba(46, 20, 112, 0.13),
@@ -687,46 +686,13 @@ body[data-theme="dark"] .featured-inner-card {
   overflow: hidden;
 }
 
-.countdown-3d-tile::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 48%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(46, 20, 112, 0.12), transparent);
-  pointer-events: none;
-}
-
-.countdown-3d-tile::after {
-  content: '';
-  position: absolute;
-  top: 5px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 34%;
-  height: 3px;
-  border-radius: 99px;
-  background: rgba(46, 20, 112, 0.12);
-  pointer-events: none;
-}
-
 body[data-theme="dark"] .countdown-3d-tile {
   background: linear-gradient(180deg, #3A227C 0%, #2B1761 52%, #20104B 100%);
   border-color: rgba(185, 166, 219, 0.45);
-  border-top: 4px solid rgba(255, 255, 255, 0.12);
   border-bottom: 5px solid #140836;
   box-shadow:
     0 8px 18px rgba(0, 0, 0, 0.38),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-body[data-theme="dark"] .countdown-3d-tile::before {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
-}
-
-body[data-theme="dark"] .countdown-3d-tile::after {
-  background: rgba(255, 255, 255, 0.18);
 }
 
 .countdown-3d-num {
