@@ -3870,50 +3870,34 @@
             <span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);font-weight:800;">ĐÃ MỞ KHÓA</span>
             <span style="font-size:13px;font-weight:700;color:var(--on-surface);">Kỳ thi ngày 30/12/2026 đã hoàn thành • Website đã mở khóa trở lại</span>
           </div>
-          <button type="button" class="pill" id="btn-demo-lock-cycle" style="background:var(--surface-variant);color:var(--primary);border:1px solid var(--outline);cursor:pointer;font-weight:700;">
-            Xem thử khóa/mở (Demo)
-          </button>
         </div>
       `;
     }
     const targetMs = isDemoCountdown ? ui.demoTargetMs : EXAM_LOCK_START_MS;
     const cd = splitCountdown(targetMs - nowMs);
     return `
-      <div class="card featured-info-card" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card featured-info-card" style="display:flex;flex-direction:column;gap:12px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <span class="pill" style="background:var(--crimson);color:#FFFFFF;font-weight:800;">
             ${isDemoCountdown ? 'DEMO ĐẾM NGƯỢC TỰ KHÓA' : 'ĐẾM NGƯỢC NGÀY THI'}
           </span>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span class="pill" style="background:var(--lavender-soft);color:var(--indigo);font-weight:700;">
-              30/12/2026 • 12:45
-            </span>
-            <button type="button" class="pill" id="btn-demo-lock-cycle" style="background:var(--surface);color:var(--primary);border:1px solid var(--outline);cursor:pointer;font-weight:700;">
-              ${isDemoCountdown ? 'Đang chạy Demo...' : 'Xem thử khóa/mở'}
-            </button>
-          </div>
         </div>
-        <div style="font-size:12.5px;color:var(--on-surface-muted);line-height:1.45;">
-          ${isDemoCountdown
-            ? 'Đang mô phỏng thời điểm chuẩn bị vào giờ thi: sau <strong>4 giây</strong> website sẽ tự động khóa và tự mở lại sau <strong>6 giây</strong>.'
-            : 'Thời gian còn lại đến giờ thi (website tự động khóa từ <strong>12:45</strong> đến <strong>15:45</strong> ngày 30/12/2026):'}
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
-          <div class="featured-inner-card" style="border-radius:12px;padding:10px 6px;text-align:center;">
-            <div id="exam-cd-days" class="mono" style="font-size:22px;font-weight:800;color:var(--crimson);">${cd.days}</div>
-            <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);margin-top:2px;">Ngày</div>
+        <div class="countdown-3d-grid">
+          <div class="countdown-3d-tile">
+            <div id="exam-cd-days" class="countdown-3d-num" style="color:var(--crimson);">${cd.days}</div>
+            <div class="countdown-3d-label">Ngày</div>
           </div>
-          <div class="featured-inner-card" style="border-radius:12px;padding:10px 6px;text-align:center;">
-            <div id="exam-cd-hours" class="mono" style="font-size:22px;font-weight:800;color:var(--primary);">${cd.hours}</div>
-            <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);margin-top:2px;">Giờ</div>
+          <div class="countdown-3d-tile">
+            <div id="exam-cd-hours" class="countdown-3d-num" style="color:var(--primary);">${cd.hours}</div>
+            <div class="countdown-3d-label">Giờ</div>
           </div>
-          <div class="featured-inner-card" style="border-radius:12px;padding:10px 6px;text-align:center;">
-            <div id="exam-cd-mins" class="mono" style="font-size:22px;font-weight:800;color:var(--primary);">${cd.minutes}</div>
-            <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);margin-top:2px;">Phút</div>
+          <div class="countdown-3d-tile">
+            <div id="exam-cd-mins" class="countdown-3d-num" style="color:var(--primary);">${cd.minutes}</div>
+            <div class="countdown-3d-label">Phút</div>
           </div>
-          <div class="featured-inner-card" style="border-radius:12px;padding:10px 6px;text-align:center;">
-            <div id="exam-cd-secs" class="mono" style="font-size:22px;font-weight:800;color:var(--gold-dark);">${cd.seconds}</div>
-            <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);margin-top:2px;">Giây</div>
+          <div class="countdown-3d-tile">
+            <div id="exam-cd-secs" class="countdown-3d-num" style="color:var(--gold-dark);">${cd.seconds}</div>
+            <div class="countdown-3d-label">Giây</div>
           </div>
         </div>
       </div>
@@ -3941,18 +3925,18 @@
             <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--crimson);">
               ${isDemo ? 'Demo: tự động mở khóa sau' : 'Thời gian còn lại đến khi mở khóa (15:45)'}
             </div>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
-              <div style="padding:10px 6px;border-radius:12px;background:var(--surface-variant);">
-                <div id="lock-cd-hours" class="mono" style="font-size:24px;font-weight:800;color:var(--primary);">${cd.hours}</div>
-                <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);">Giờ</div>
+            <div class="countdown-3d-grid countdown-3d-grid-3">
+              <div class="countdown-3d-tile">
+                <div id="lock-cd-hours" class="countdown-3d-num" style="color:var(--primary);">${cd.hours}</div>
+                <div class="countdown-3d-label">Giờ</div>
               </div>
-              <div style="padding:10px 6px;border-radius:12px;background:var(--surface-variant);">
-                <div id="lock-cd-mins" class="mono" style="font-size:24px;font-weight:800;color:var(--primary);">${cd.minutes}</div>
-                <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);">Phút</div>
+              <div class="countdown-3d-tile">
+                <div id="lock-cd-mins" class="countdown-3d-num" style="color:var(--primary);">${cd.minutes}</div>
+                <div class="countdown-3d-label">Phút</div>
               </div>
-              <div style="padding:10px 6px;border-radius:12px;background:var(--surface-variant);">
-                <div id="lock-cd-secs" class="mono" style="font-size:24px;font-weight:800;color:var(--crimson);">${cd.seconds}</div>
-                <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);">Giây</div>
+              <div class="countdown-3d-tile">
+                <div id="lock-cd-secs" class="countdown-3d-num" style="color:var(--crimson);">${cd.seconds}</div>
+                <div class="countdown-3d-label">Giây</div>
               </div>
             </div>
           </div>
@@ -4988,6 +4972,14 @@
     return false;
   }
 
+  function updateCountdownDigit(el, value) {
+    if (!el || el.textContent === value) return;
+    el.textContent = value;
+    el.classList.remove('tick');
+    void el.offsetWidth;
+    el.classList.add('tick');
+  }
+
   let lastExamLockState = isWebsiteLocked();
 
   setInterval(() => {
@@ -5019,12 +5011,9 @@
     if (lockedNow) {
       const targetMs = ui.demoLockMode === 'locked' ? ui.demoTargetMs : EXAM_LOCK_END_MS;
       const cd = splitCountdown(targetMs - nowMs);
-      const lh = document.getElementById('lock-cd-hours');
-      const lm = document.getElementById('lock-cd-mins');
-      const ls = document.getElementById('lock-cd-secs');
-      if (lh) lh.textContent = cd.hours;
-      if (lm) lm.textContent = cd.minutes;
-      if (ls) ls.textContent = cd.seconds;
+      updateCountdownDigit(document.getElementById('lock-cd-hours'), cd.hours);
+      updateCountdownDigit(document.getElementById('lock-cd-mins'), cd.minutes);
+      updateCountdownDigit(document.getElementById('lock-cd-secs'), cd.seconds);
       return;
     }
 
@@ -5036,13 +5025,10 @@
         } else {
           const targetMs = ui.demoLockMode === 'countdown' ? ui.demoTargetMs : EXAM_LOCK_START_MS;
           const cd = splitCountdown(targetMs - nowMs);
-          const hEl = document.getElementById('exam-cd-hours');
-          const mEl = document.getElementById('exam-cd-mins');
-          const sEl = document.getElementById('exam-cd-secs');
-          dEl.textContent = cd.days;
-          if (hEl) hEl.textContent = cd.hours;
-          if (mEl) mEl.textContent = cd.minutes;
-          if (sEl) sEl.textContent = cd.seconds;
+          updateCountdownDigit(dEl, cd.days);
+          updateCountdownDigit(document.getElementById('exam-cd-hours'), cd.hours);
+          updateCountdownDigit(document.getElementById('exam-cd-mins'), cd.minutes);
+          updateCountdownDigit(document.getElementById('exam-cd-secs'), cd.seconds);
         }
       }
     }
