@@ -14,7 +14,16 @@
   const EXAM_LOCK_END_MS = new Date('2026-12-30T15:45:00+07:00').getTime();
 
   function isWebsiteLocked(nowMs = Date.now()) {
+    if (ui.demoLockMode === 'locked') return true;
     return nowMs >= EXAM_LOCK_START_MS && nowMs < EXAM_LOCK_END_MS;
+  }
+
+  function startDemoAutoLockCycle() {
+    ui.route = 'home';
+    ui.demoLockMode = 'countdown';
+    ui.demoTargetMs = Date.now() + 4000;
+    render();
+    showToast('Demo: Đếm ngược 4 giây trước khi tự động khóa...');
   }
 
   function splitCountdown(ms) {
@@ -278,6 +287,8 @@
     syncBusy: false,
     syncStatusText: '',
     arena: null,
+    demoLockMode: null, // null | 'countdown' | 'locked'
+    demoTargetMs: 0,
     lastQuizRequest: { mode: 'PRACTICE', topicId: 0, masteryTargetPercent: 80, chapterUnitId: 0 }
   };
 
@@ -3851,29 +3862,41 @@
   ];
 
   function renderExamCountdownCard(nowMs = Date.now()) {
-    if (nowMs >= EXAM_LOCK_END_MS) {
+    const isDemoCountdown = ui.demoLockMode === 'countdown';
+    if (!isDemoCountdown && nowMs >= EXAM_LOCK_END_MS) {
       return `
         <div class="card featured-info-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <div style="display:flex;align-items:center;gap:10px;">
             <span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);font-weight:800;">ĐÃ MỞ KHÓA</span>
             <span style="font-size:13px;font-weight:700;color:var(--on-surface);">Kỳ thi ngày 30/12/2026 đã hoàn thành • Website đã mở khóa trở lại</span>
           </div>
+          <button type="button" class="pill" id="btn-demo-lock-cycle" style="background:var(--surface-variant);color:var(--primary);border:1px solid var(--outline);cursor:pointer;font-weight:700;">
+            Xem thử khóa/mở (Demo)
+          </button>
         </div>
       `;
     }
-    const cd = splitCountdown(EXAM_LOCK_START_MS - nowMs);
+    const targetMs = isDemoCountdown ? ui.demoTargetMs : EXAM_LOCK_START_MS;
+    const cd = splitCountdown(targetMs - nowMs);
     return `
       <div class="card featured-info-card" style="display:flex;flex-direction:column;gap:10px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <span class="pill" style="background:var(--crimson);color:#FFFFFF;font-weight:800;">
-            ĐẾM NGƯỢC NGÀY THI
+            ${isDemoCountdown ? 'DEMO ĐẾM NGƯỢC TỰ KHÓA' : 'ĐẾM NGƯỢC NGÀY THI'}
           </span>
-          <span class="pill" style="background:var(--lavender-soft);color:var(--indigo);font-weight:700;">
-            30/12/2026 • 12:45
-          </span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="pill" style="background:var(--lavender-soft);color:var(--indigo);font-weight:700;">
+              30/12/2026 • 12:45
+            </span>
+            <button type="button" class="pill" id="btn-demo-lock-cycle" style="background:var(--surface);color:var(--primary);border:1px solid var(--outline);cursor:pointer;font-weight:700;">
+              ${isDemoCountdown ? 'Đang chạy Demo...' : 'Xem thử khóa/mở'}
+            </button>
+          </div>
         </div>
         <div style="font-size:12.5px;color:var(--on-surface-muted);line-height:1.45;">
-          Thời gian còn lại đến giờ thi (website tự động khóa từ <strong>12:45</strong> đến <strong>15:45</strong> ngày 30/12/2026):
+          ${isDemoCountdown
+            ? 'Đang mô phỏng thời điểm chuẩn bị vào giờ thi: sau <strong>4 giây</strong> website sẽ tự động khóa và tự mở lại sau <strong>6 giây</strong>.'
+            : 'Thời gian còn lại đến giờ thi (website tự động khóa từ <strong>12:45</strong> đến <strong>15:45</strong> ngày 30/12/2026):'}
         </div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
           <div class="featured-inner-card" style="border-radius:12px;padding:10px 6px;text-align:center;">
@@ -3898,14 +3921,17 @@
   }
 
   function renderExamLockScreen(nowMs = Date.now()) {
-    const cd = splitCountdown(EXAM_LOCK_END_MS - nowMs);
+    const isDemo = ui.demoLockMode === 'locked';
+    const targetMs = isDemo ? ui.demoTargetMs : EXAM_LOCK_END_MS;
+    const cd = splitCountdown(targetMs - nowMs);
     return `
       <div class="onboarding-wrap" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;">
         <div class="card featured-info-card" style="max-width:520px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;padding:24px 20px;">
-          <div style="display:flex;justify-content:center;">
+          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
             <span class="pill" style="background:var(--crimson);color:#FFFFFF;font-weight:800;padding:6px 14px;">
               TẠM KHÓA WEBSITE TRONG GIỜ THI
             </span>
+            ${isDemo ? `<span class="pill" style="background:var(--gold);color:#1D1040;font-weight:800;padding:6px 12px;">CHẾ ĐỘ DEMO</span>` : ''}
           </div>
           <h1 class="h-display" style="font-size:24px;color:var(--primary);margin:0;">Website đang tạm khóa</h1>
           <p style="margin:0;font-size:13.5px;color:var(--on-surface-muted);line-height:1.55;">
@@ -3913,7 +3939,7 @@
           </p>
           <div class="featured-inner-card" style="border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;">
             <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--crimson);">
-              Thời gian còn lại đến khi mở khóa (15:45)
+              ${isDemo ? 'Demo: tự động mở khóa sau' : 'Thời gian còn lại đến khi mở khóa (15:45)'}
             </div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
               <div style="padding:10px 6px;border-radius:12px;background:var(--surface-variant);">
@@ -3933,6 +3959,11 @@
           <div style="font-size:12.5px;color:var(--on-surface-muted);">
             Website sẽ tự động mở khóa trở lại vào lúc <strong>15:45 ngày 30/12/2026</strong>.
           </div>
+          ${isDemo ? `
+            <button type="button" class="btn btn-outline" id="btn-exit-demo-lock" style="width:100%;">
+              Thoát chế độ Demo ngay
+            </button>
+          ` : ''}
         </div>
       </div>
     `;
@@ -3949,6 +3980,12 @@
 
     if (isWebsiteLocked()) {
       root.innerHTML = renderExamLockScreen();
+      document.getElementById('btn-exit-demo-lock')?.addEventListener('click', () => {
+        ui.demoLockMode = null;
+        ui.demoTargetMs = 0;
+        lastExamLockState = isWebsiteLocked();
+        render();
+      });
       return;
     }
 
@@ -4056,6 +4093,10 @@
   }
 
   function bindHomeEvents(stats) {
+    document.getElementById('btn-demo-lock-cycle')?.addEventListener('click', () => {
+      if (ui.demoLockMode) return;
+      startDemoAutoLockCycle();
+    });
     document.getElementById('home-sound-btn')?.addEventListener('click', () => {
       store.settings.soundEnabled = !store.settings.soundEnabled;
       saveStore();
@@ -4951,6 +4992,18 @@
 
   setInterval(() => {
     const nowMs = Date.now();
+    if (ui.demoLockMode === 'countdown' && nowMs >= ui.demoTargetMs) {
+      ui.demoLockMode = 'locked';
+      ui.demoTargetMs = nowMs + 6000;
+    } else if (ui.demoLockMode === 'locked' && nowMs >= ui.demoTargetMs) {
+      ui.demoLockMode = null;
+      ui.demoTargetMs = 0;
+      lastExamLockState = isWebsiteLocked(nowMs);
+      render();
+      showToast('Demo: Website đã tự động mở khóa trở lại!');
+      return;
+    }
+
     const lockedNow = isWebsiteLocked(nowMs);
     if (lockedNow !== lastExamLockState) {
       lastExamLockState = lockedNow;
@@ -4964,7 +5017,8 @@
     }
 
     if (lockedNow) {
-      const cd = splitCountdown(EXAM_LOCK_END_MS - nowMs);
+      const targetMs = ui.demoLockMode === 'locked' ? ui.demoTargetMs : EXAM_LOCK_END_MS;
+      const cd = splitCountdown(targetMs - nowMs);
       const lh = document.getElementById('lock-cd-hours');
       const lm = document.getElementById('lock-cd-mins');
       const ls = document.getElementById('lock-cd-secs');
@@ -4977,10 +5031,11 @@
     if (ui.splashDone && store.profile.isOnboarded && ui.route === 'home') {
       const dEl = document.getElementById('exam-cd-days');
       if (dEl) {
-        if (nowMs >= EXAM_LOCK_END_MS) {
+        if (ui.demoLockMode !== 'countdown' && nowMs >= EXAM_LOCK_END_MS) {
           render();
         } else {
-          const cd = splitCountdown(EXAM_LOCK_START_MS - nowMs);
+          const targetMs = ui.demoLockMode === 'countdown' ? ui.demoTargetMs : EXAM_LOCK_START_MS;
+          const cd = splitCountdown(targetMs - nowMs);
           const hEl = document.getElementById('exam-cd-hours');
           const mEl = document.getElementById('exam-cd-mins');
           const sEl = document.getElementById('exam-cd-secs');
