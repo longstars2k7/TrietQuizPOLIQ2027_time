@@ -10,6 +10,27 @@
   const ESSAY_CLOZE = Array.isArray(window.TRIET_ESSAY_CLOZE) ? window.TRIET_ESSAY_CLOZE : [];
   const ESSAY_QUIZ = Array.isArray(window.TRIET_ESSAY_QUIZ) ? window.TRIET_ESSAY_QUIZ : [];
 
+  const EXAM_LOCK_START_MS = new Date('2026-12-30T12:45:00+07:00').getTime();
+  const EXAM_LOCK_END_MS = new Date('2026-12-30T15:45:00+07:00').getTime();
+
+  function isWebsiteLocked(nowMs = Date.now()) {
+    return nowMs >= EXAM_LOCK_START_MS && nowMs < EXAM_LOCK_END_MS;
+  }
+
+  function splitCountdown(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const days = Math.floor(totalSec / 86400);
+    const hours = Math.floor((totalSec % 86400) / 3600);
+    const minutes = Math.floor((totalSec % 3600) / 60);
+    const seconds = totalSec % 60;
+    return {
+      days: String(days).padStart(2, '0'),
+      hours: String(hours).padStart(2, '0'),
+      minutes: String(minutes).padStart(2, '0'),
+      seconds: String(seconds).padStart(2, '0')
+    };
+  }
+
   // =========================================================================
   // DOMAIN MODELS (Exact parity with QuestionModels.kt)
   // =========================================================================
@@ -1480,6 +1501,8 @@
             )}
           </div>
         </div>
+
+        ${renderExamCountdownCard()}
 
         <!-- Section Header: Ôn luyện 300 câu trắc nghiệm -->
         <div class="section-header-row">
@@ -3827,12 +3850,105 @@
     { id: 'settings', label: 'Cài đặt', icon: 'settings' }
   ];
 
+  function renderExamCountdownCard(nowMs = Date.now()) {
+    if (nowMs >= EXAM_LOCK_END_MS) {
+      return `
+        <div class="card featured-info-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);font-weight:800;">ĐÃ MỞ KHÓA</span>
+            <span style="font-size:13px;font-weight:700;color:var(--on-surface);">Kỳ thi ngày 30/12/2026 đã hoàn thành • Website đã mở khóa trở lại</span>
+          </div>
+        </div>
+      `;
+    }
+    const cd = splitCountdown(EXAM_LOCK_START_MS - nowMs);
+    return `
+      <div class="card featured-info-card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span class="pill" style="background:var(--crimson);color:#FFFFFF;font-weight:800;">
+            ĐẾM NGƯỢC NGÀY THI
+          </span>
+          <span class="pill" style="background:var(--lavender-soft);color:var(--indigo);font-weight:700;">
+            30/12/2026 • 12:45
+          </span>
+        </div>
+        <div style="font-size:12.5px;color:var(--on-surface-muted);line-height:1.45;">
+          Thời gian còn lại đến giờ thi (website tự động khóa từ <strong>12:45</strong> đến <strong>15:45</strong> ngày 30/12/2026):
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+          <div class="featured-inner-card" style="border-radius:12px;padding:10px 6px;text-align:center;">
+            <div id="exam-cd-days" class="mono" style="font-size:22px;font-weight:800;color:var(--crimson);">${cd.days}</div>
+            <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);margin-top:2px;">Ngày</div>
+          </div>
+          <div class="featured-inner-card" style="border-radius:12px;padding:10px 6px;text-align:center;">
+            <div id="exam-cd-hours" class="mono" style="font-size:22px;font-weight:800;color:var(--primary);">${cd.hours}</div>
+            <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);margin-top:2px;">Giờ</div>
+          </div>
+          <div class="featured-inner-card" style="border-radius:12px;padding:10px 6px;text-align:center;">
+            <div id="exam-cd-mins" class="mono" style="font-size:22px;font-weight:800;color:var(--primary);">${cd.minutes}</div>
+            <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);margin-top:2px;">Phút</div>
+          </div>
+          <div class="featured-inner-card" style="border-radius:12px;padding:10px 6px;text-align:center;">
+            <div id="exam-cd-secs" class="mono" style="font-size:22px;font-weight:800;color:var(--gold-dark);">${cd.seconds}</div>
+            <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);margin-top:2px;">Giây</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderExamLockScreen(nowMs = Date.now()) {
+    const cd = splitCountdown(EXAM_LOCK_END_MS - nowMs);
+    return `
+      <div class="onboarding-wrap" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;">
+        <div class="card featured-info-card" style="max-width:520px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;padding:24px 20px;">
+          <div style="display:flex;justify-content:center;">
+            <span class="pill" style="background:var(--crimson);color:#FFFFFF;font-weight:800;padding:6px 14px;">
+              TẠM KHÓA WEBSITE TRONG GIỜ THI
+            </span>
+          </div>
+          <h1 class="h-display" style="font-size:24px;color:var(--primary);margin:0;">Website đang tạm khóa</h1>
+          <p style="margin:0;font-size:13.5px;color:var(--on-surface-muted);line-height:1.55;">
+            Theo lịch thi học phần Triết học Mác – Lênin, website tự động khóa từ <strong>12:45</strong> đến <strong>15:45</strong> ngày <strong>30/12/2026</strong>.
+          </p>
+          <div class="featured-inner-card" style="border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--crimson);">
+              Thời gian còn lại đến khi mở khóa (15:45)
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+              <div style="padding:10px 6px;border-radius:12px;background:var(--surface-variant);">
+                <div id="lock-cd-hours" class="mono" style="font-size:24px;font-weight:800;color:var(--primary);">${cd.hours}</div>
+                <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);">Giờ</div>
+              </div>
+              <div style="padding:10px 6px;border-radius:12px;background:var(--surface-variant);">
+                <div id="lock-cd-mins" class="mono" style="font-size:24px;font-weight:800;color:var(--primary);">${cd.minutes}</div>
+                <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);">Phút</div>
+              </div>
+              <div style="padding:10px 6px;border-radius:12px;background:var(--surface-variant);">
+                <div id="lock-cd-secs" class="mono" style="font-size:24px;font-weight:800;color:var(--crimson);">${cd.seconds}</div>
+                <div style="font-size:11px;font-weight:700;color:var(--on-surface-muted);">Giây</div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:12.5px;color:var(--on-surface-muted);">
+            Website sẽ tự động mở khóa trở lại vào lúc <strong>15:45 ngày 30/12/2026</strong>.
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function render() {
     applyTheme();
     const root = document.getElementById('app-root');
 
     if (!ui.splashDone) {
       root.innerHTML = renderSplash();
+      return;
+    }
+
+    if (isWebsiteLocked()) {
+      root.innerHTML = renderExamLockScreen();
       return;
     }
 
@@ -4831,7 +4947,51 @@
     return false;
   }
 
+  let lastExamLockState = isWebsiteLocked();
+
   setInterval(() => {
+    const nowMs = Date.now();
+    const lockedNow = isWebsiteLocked(nowMs);
+    if (lockedNow !== lastExamLockState) {
+      lastExamLockState = lockedNow;
+      if (lockedNow) {
+        closeModal();
+        if (typeof stopArenaTimer === 'function') stopArenaTimer();
+        if (typeof stopEssayAutoNext === 'function') stopEssayAutoNext();
+      }
+      render();
+      return;
+    }
+
+    if (lockedNow) {
+      const cd = splitCountdown(EXAM_LOCK_END_MS - nowMs);
+      const lh = document.getElementById('lock-cd-hours');
+      const lm = document.getElementById('lock-cd-mins');
+      const ls = document.getElementById('lock-cd-secs');
+      if (lh) lh.textContent = cd.hours;
+      if (lm) lm.textContent = cd.minutes;
+      if (ls) ls.textContent = cd.seconds;
+      return;
+    }
+
+    if (ui.splashDone && store.profile.isOnboarded && ui.route === 'home') {
+      const dEl = document.getElementById('exam-cd-days');
+      if (dEl) {
+        if (nowMs >= EXAM_LOCK_END_MS) {
+          render();
+        } else {
+          const cd = splitCountdown(EXAM_LOCK_START_MS - nowMs);
+          const hEl = document.getElementById('exam-cd-hours');
+          const mEl = document.getElementById('exam-cd-mins');
+          const sEl = document.getElementById('exam-cd-secs');
+          dEl.textContent = cd.days;
+          if (hEl) hEl.textContent = cd.hours;
+          if (mEl) mEl.textContent = cd.minutes;
+          if (sEl) sEl.textContent = cd.seconds;
+        }
+      }
+    }
+
     if (!ui.splashDone || !store.profile.isOnboarded || document.hidden) return;
     reminderTicks += 1;
     if (reminderTicks >= 5) {
