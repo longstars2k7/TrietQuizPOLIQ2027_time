@@ -3932,7 +3932,7 @@
 
           <div class="onboarding-card" style="text-align:center;gap:14px;">
             <div style="font-size:13px;font-weight:700;color:var(--primary);">
-              Thời gian còn lại đến khi mở khóa (15:45)
+              Tự động mở khóa sau
             </div>
 
             <div class="countdown-3d-grid countdown-3d-grid-3" style="width:100%;">
