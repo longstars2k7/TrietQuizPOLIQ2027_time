@@ -672,17 +672,18 @@ body[data-theme="dark"] .featured-inner-card {
 .countdown-3d-tile {
   position: relative;
   border-radius: 16px;
-  padding: 13px 6px 11px;
+  padding: 15px 6px 11px;
   text-align: center;
   background: linear-gradient(180deg, #FFFFFF 0%, #F7F3FD 52%, #EAE0F8 100%);
   border: 1.5px solid rgba(185, 166, 219, 0.72);
+  border-top: 4px solid rgba(46, 20, 112, 0.14);
   border-bottom: 5px solid #BFA9E4;
   box-shadow:
     0 8px 16px rgba(46, 20, 112, 0.13),
     0 2px 4px rgba(46, 20, 112, 0.08),
     inset 0 2px 0 rgba(255, 255, 255, 0.95);
   transform-style: preserve-3d;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+  perspective: 600px;
   overflow: hidden;
 }
 
@@ -697,16 +698,23 @@ body[data-theme="dark"] .featured-inner-card {
   pointer-events: none;
 }
 
-.countdown-3d-tile:hover {
-  transform: translateY(-2px) rotateX(6deg);
-  box-shadow:
-    0 12px 22px rgba(46, 20, 112, 0.18),
-    inset 0 2px 0 rgba(255, 255, 255, 0.95);
+.countdown-3d-tile::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34%;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(46, 20, 112, 0.12);
+  pointer-events: none;
 }
 
 body[data-theme="dark"] .countdown-3d-tile {
   background: linear-gradient(180deg, #3A227C 0%, #2B1761 52%, #20104B 100%);
   border-color: rgba(185, 166, 219, 0.45);
+  border-top: 4px solid rgba(255, 255, 255, 0.12);
   border-bottom: 5px solid #140836;
   box-shadow:
     0 8px 18px rgba(0, 0, 0, 0.38),
@@ -715,6 +723,10 @@ body[data-theme="dark"] .countdown-3d-tile {
 
 body[data-theme="dark"] .countdown-3d-tile::before {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+}
+
+body[data-theme="dark"] .countdown-3d-tile::after {
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .countdown-3d-num {
@@ -727,6 +739,8 @@ body[data-theme="dark"] .countdown-3d-tile::before {
   letter-spacing: -0.02em;
   text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85), 0 4px 10px rgba(46, 20, 112, 0.16);
   display: inline-block;
+  transform-origin: 50% 0%;
+  backface-visibility: hidden;
 }
 
 body[data-theme="dark"] .countdown-3d-num {
@@ -734,20 +748,24 @@ body[data-theme="dark"] .countdown-3d-num {
 }
 
 .countdown-3d-num.tick {
-  animation: countdownFlip3d 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: countdownCalendarDrop3d 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes countdownFlip3d {
+@keyframes countdownCalendarDrop3d {
   0% {
-    transform: rotateX(-55deg) scale(0.92);
-    opacity: 0.65;
+    transform: perspective(500px) rotateX(-86deg) translateY(-10px) scaleY(0.85);
+    opacity: 0.25;
   }
-  55% {
-    transform: rotateX(12deg) scale(1.06);
+  58% {
+    transform: perspective(500px) rotateX(14deg) translateY(2px) scaleY(1.03);
+    opacity: 1;
+  }
+  80% {
+    transform: perspective(500px) rotateX(-5deg) translateY(0) scaleY(0.99);
     opacity: 1;
   }
   100% {
-    transform: rotateX(0deg) scale(1);
+    transform: perspective(500px) rotateX(0deg) translateY(0) scaleY(1);
     opacity: 1;
   }
 }
