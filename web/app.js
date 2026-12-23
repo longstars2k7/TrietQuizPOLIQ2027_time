@@ -3925,10 +3925,10 @@
       <div class="textbook-screen">
         ${textbookWavesSvg()}
         <div class="onboarding-wrap">
-          <div class="ribbon-tag">GIÁO TRÌNH CHUẨN • TẠM KHÓA WEBSITE</div>
-          <h1 class="h-display" style="font-size:28px;color:var(--title-red);text-align:center;margin:4px 0;">Triết học Mác - Lênin</h1>
-          <p style="margin:0;color:var(--on-surface-muted);font-size:14px;text-align:center;">
-            Website đang tạm khóa trong thời gian diễn ra kỳ thi (12:45 – 15:45 ngày 30/12/2026)
+          <div class="ribbon-tag">THÔNG BÁO</div>
+          <h1 class="h-display" style="font-size:28px;color:var(--title-red);text-align:center;margin:4px 0;">Website đang tạm khóa</h1>
+          <p style="margin:0;color:var(--on-surface-muted);font-size:14px;text-align:center;line-height:1.5;">
+            Theo lịch thi học phần Triết học Mác - Lênin, website tự động khóa từ <strong>12:45</strong> đến <strong>15:45</strong> ngày <strong>30/12/2026</strong>.
           </p>
 
           <div class="onboarding-card" style="text-align:center;gap:14px;">
